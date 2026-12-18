@@ -1,0 +1,23 @@
+== UJI DUA JALUR SETELAH REBOOT ==
+Waktu: 2026-12-18 10:55:04
+
+--- UJI 1: Host-only http://192.168.56.32:8092/ ---
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Server Arsip Departemen</title>
+</head>
+<body>
+<h1>NIM: 240705072 - Nama: Bunayya Althaf</h1>
+</body>
+</html>
+
+HTTP=200 waktu=0.021790s
+exit=0
+
+--- UJI 2: Port Forwarding NAT http://127.0.0.1:8092/ ---
+curl: (28) Operation timed out after 8001 milliseconds with 0 bytes received
+
+HTTP=000 waktu=8.001424s
+exit=28

@@ -1,0 +1,62 @@
+== BUKTI BAGIAN A - STORAGE (SEBELUM PERBESARAN) ==
+Fri Dec 18 03:51:09 AM UTC 2026
+
+-- lvs --
+  LV         VG      LSize Attr      
+  lv_laporan vg_data 1.00g -wi-ao----
+
+-- df -hT /srv/laporan --
+Filesystem                     Type  Size  Used Avail Use% Mounted on
+/dev/mapper/vg_data-lv_laporan ext4  974M   56K  907M   1% /srv/laporan
+
+-- findmnt /srv/laporan --
+TARGET       SOURCE                         FSTYPE OPTIONS
+/srv/laporan /dev/mapper/vg_data-lv_laporan ext4   rw,relatime
+
+-- fstab --
+# /etc/fstab: static file system information.
+#
+# Use 'blkid' to print the universally unique identifier for a
+# device; this may be used with UUID= as a more robust way to name devices
+# that works even if disks are added and removed. See fstab(5).
+#
+# <file system> <mount point>   <type>  <options>       <dump>  <pass>
+# / was on /dev/sda2 during curtin installation
+/dev/disk/by-uuid/be0d5aef-8fa0-4c9e-aeab-883b62c3fea7 / ext4 defaults 0 1
+/dev/mapper/vg_data-lv_laporan /srv/laporan ext4 defaults 0 2
+
+== PERBESARAN ONLINE: lvextend -L 1.5G -r /dev/mapper/vg_data-lv_laporan ==
+  Size of logical volume vg_data/lv_laporan changed from 1.00 GiB (256 extents) to 1.50 GiB (384 extents).
+  Logical volume vg_data/lv_laporan successfully resized.
+resize2fs 1.47.0 (5-Feb-2023)
+Filesystem at /dev/mapper/vg_data-lv_laporan is mounted on /srv/laporan; on-line resizing required
+old_desc_blocks = 1, new_desc_blocks = 1
+The filesystem on /dev/mapper/vg_data-lv_laporan is now 393216 (4k) blocks long.
+
+
+== SESUDAH PERBESARAN (ONLINE, TANPA UNMOUNT) ==
+Fri Dec 18 03:51:09 AM UTC 2026
+
+-- lvs --
+  LV         VG      LSize Attr      
+  lv_laporan vg_data 1.50g -wi-ao----
+
+-- df -hT /srv/laporan --
+Filesystem                     Type  Size  Used Avail Use% Mounted on
+/dev/mapper/vg_data-lv_laporan ext4  1.5G   56K  1.4G   1% /srv/laporan
+
+-- findmnt /srv/laporan --
+TARGET       SOURCE                         FSTYPE OPTIONS
+/srv/laporan /dev/mapper/vg_data-lv_laporan ext4   rw,relatime
+
+-- ukuran filesystem (tune2fs) --
+Block count:              393216
+Block size:               4096
+
+-- findmnt --verify --
+Success, no errors or warnings detected
+
+-- mount -a --
+mount -a: OK
+
+== SELESAI ==

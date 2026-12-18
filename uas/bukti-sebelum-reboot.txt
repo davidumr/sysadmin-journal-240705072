@@ -1,0 +1,74 @@
+NIM: 240705072  Digit: 2  Kata: laporan
+Fri Dec 18 03:52:48 AM UTC 2026
+
+== STORAGE ==
+  LV         VG      Attr       LSize Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert CTime                     
+  lv_laporan vg_data -wi-ao---- 1.50g                                                     2026-12-18 03:51:09 +0000 
+TARGET       SOURCE                         FSTYPE OPTIONS
+/srv/laporan /dev/mapper/vg_data-lv_laporan ext4   rw,relatime
+Filesystem                      Size  Used Avail Use% Mounted on
+/dev/mapper/vg_data-lv_laporan  1.5G   56K  1.4G   1% /srv/laporan
+# / was on /dev/sda2 during curtin installation
+/dev/disk/by-uuid/be0d5aef-8fa0-4c9e-aeab-883b62c3fea7 / ext4 defaults 0 1
+/dev/mapper/vg_data-lv_laporan /srv/laporan ext4 defaults 0 2
+/
+   [ ] target exists
+   [ ] source /dev/disk/by-uuid/be0d5aef-8fa0-4c9e-aeab-883b62c3fea7 exists
+   [ ] FS type is ext4
+/srv/laporan
+   [ ] target exists
+   [ ] source /dev/mapper/vg_data-lv_laporan exists
+   [ ] FS type is ext4
+Success, no errors or warnings detected
+
+== PERMISSION ==
+drwxrws--- 2 root dosen      4096 Dec 18 03:45 /srv/laporan/dosen-only
+drwx------ 2 root root      16384 Dec 18 03:51 /srv/laporan/lost+found
+drwxrwsr-x 2 root dosen      4096 Dec 18 03:44 /srv/laporan/publik
+drwxrws--T 2 root mahasiswa  4096 Dec 18 03:45 /srv/laporan/tugas
+dosen:x:1001:dosen1,dosen2
+mahasiswa:x:1002:mhs1,mhs2
+uid=1001(dosen1) gid=1003(dosen1) groups=1003(dosen1),1001(dosen)
+uid=1002(dosen2) gid=1004(dosen2) groups=1004(dosen2),1001(dosen)
+uid=1003(mhs1) gid=1005(mhs1) groups=1005(mhs1),1002(mahasiswa)
+uid=1004(mhs2) gid=1006(mhs2) groups=1006(mhs2),1002(mahasiswa)
+
+== JARINGAN ==
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s3           UP             10.0.2.15/24 metric 100 fd17:625c:f037:2:a00:27ff:fe28:f/64 fe80::a00:27ff:fe28:f/64 
+enp0s8           UP             192.168.56.32/24 fe80::a00:27ff:fe9d:2a71/64 
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+10.93.228.139 via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+172.16.2.0/24 via 192.168.56.1 dev enp0s8 proto static 
+192.168.56.0/24 dev enp0s8 proto kernel scope link src 192.168.56.32 
+network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      addresses:
+        - 192.168.56.32/24
+      routes:
+        - to: 172.16.2.0/24
+          via: 192.168.56.1
+
+== FIREWALL ==
+table inet filter { # handle 3
+	chain input { # handle 1
+		type filter hook input priority filter; policy accept;
+		tcp dport 22 accept # handle 2
+		ip saddr 192.168.56.1 tcp dport 8092 accept # handle 3
+		tcp dport 8092 drop # handle 4
+	}
+}
+Netid State  Recv-Q Send-Q    Local Address:Port Peer Address:PortProcess                                                
+udp   UNCONN 0      0            127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=565,fd=16))             
+udp   UNCONN 0      0         127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=565,fd=14))             
+udp   UNCONN 0      0      10.0.2.15%enp0s3:68        0.0.0.0:*    users:(("systemd-network",pid=558,fd=25))             
+tcp   LISTEN 0      5               0.0.0.0:8092      0.0.0.0:*    users:(("python3",pid=4627,fd=3))                     
+tcp   LISTEN 0      4096      127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=565,fd=15))             
+tcp   LISTEN 0      4096         127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=565,fd=17))             
+tcp   LISTEN 0      4096            0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=1006,fd=3),("systemd",pid=1,fd=95))
+tcp   LISTEN 0      4096               [::]:22           [::]:*    users:(("sshd",pid=1006,fd=4),("systemd",pid=1,fd=96))

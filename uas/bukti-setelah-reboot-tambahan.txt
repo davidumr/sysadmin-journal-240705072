@@ -1,0 +1,51 @@
+== PEMERIKSAAN TAMBAHAN SETELAH REBOOT ==
+Fri Dec 18 03:54:51 AM UTC 2026
+
+-- baris fstab laporan --
+/dev/mapper/vg_data-lv_laporan /srv/laporan ext4 defaults 0 2
+-- findmnt --verify --verbose --
+/
+   [ ] target exists
+   [ ] source /dev/disk/by-uuid/be0d5aef-8fa0-4c9e-aeab-883b62c3fea7 exists
+   [ ] FS type is ext4
+/srv/laporan
+   [ ] target exists
+   [ ] source /dev/mapper/vg_data-lv_laporan exists
+   [ ] FS type is ext4
+Success, no errors or warnings detected
+-- status mount unit --
+● srv-laporan.mount - /srv/laporan
+     Loaded: loaded (/etc/fstab; generated)
+     Active: active (mounted) since Fri 2026-12-18 03:53:11 UTC; 1min 39s ago
+      Where: /srv/laporan
+       What: /dev/mapper/vg_data-lv_laporan
+       Docs: man:fstab(5)
+-- listener web (harus mati) --
+TIDAK ADA listener 8092 (wajar: layanan web tidak persisten)
+-- netplan --
+total 8
+-rw------- 1 root root  95 Dec 15 20:25 50-cloud-init.yaml
+-rw------- 1 root root 180 Dec 18 03:43 70-uas.yaml
+network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      addresses:
+        - 192.168.56.32/24
+      routes:
+        - to: 172.16.2.0/24
+          via: 192.168.56.1
+-- kepemilikan index.html --
+-rw-r--r-- 1 root dosen 180 Dec 18 03:44 /srv/laporan/publik/index.html
+-- sysctl protected_regular --
+fs.protected_regular = 1
+-- nft --
+table inet filter {
+	chain input {
+		type filter hook input priority filter; policy accept;
+		tcp dport 22 accept
+		ip saddr 192.168.56.1 tcp dport 8092 accept
+		tcp dport 8092 drop
+	}
+}

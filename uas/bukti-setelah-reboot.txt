@@ -1,0 +1,31 @@
+SETELAH REBOOT
+Fri Dec 18 03:54:51 AM UTC 2026
+2026-12-18 03:53:07
+ -2 876fb0640ab04513a90483c48d89e8ce Fri 2026-12-18 02:29:37 UTC Fri 2026-12-18 02:30:39 UTC
+ -1 3c9c6dc2cda44069a88da6e85f413b98 Fri 2026-12-18 02:32:18 UTC Fri 2026-12-18 03:53:01 UTC
+  0 abb6da168d4d4e8eb8e42529bd65cd94 Fri 2026-12-18 03:53:11 UTC Fri 2026-12-18 03:54:51 UTC
+TARGET       SOURCE                         FSTYPE OPTIONS
+/srv/laporan /dev/mapper/vg_data-lv_laporan ext4   rw,relatime
+Filesystem                      Size  Used Avail Use% Mounted on
+/dev/mapper/vg_data-lv_laporan  1.5G   56K  1.4G   1% /srv/laporan
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s3           UP             10.0.2.15/24 metric 100 fd17:625c:f037:2:a00:27ff:fe28:f/64 fe80::a00:27ff:fe28:f/64 
+enp0s8           UP             192.168.56.32/24 fe80::a00:27ff:fe9d:2a71/64 
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+10.93.228.139 via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+172.16.2.0/24 via 192.168.56.1 dev enp0s8 proto static 
+192.168.56.0/24 dev enp0s8 proto kernel scope link src 192.168.56.32 
+drwxrws--- 2 root dosen      4096 Dec 18 03:45 /srv/laporan/dosen-only
+drwx------ 2 root root      16384 Dec 18 03:51 /srv/laporan/lost+found
+drwxrwsr-x 2 root dosen      4096 Dec 18 03:44 /srv/laporan/publik
+drwxrws--T 2 root mahasiswa  4096 Dec 18 03:45 /srv/laporan/tugas
+table inet filter {
+	chain input {
+		type filter hook input priority filter; policy accept;
+		tcp dport 22 accept
+		ip saddr 192.168.56.1 tcp dport 8092 accept
+		tcp dport 8092 drop
+	}
+}

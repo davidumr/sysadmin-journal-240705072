@@ -1,0 +1,65 @@
+== BUKTI BAGIAN B (enam pembuktian) ==
+Fri Dec 18 03:45:56 AM UTC 2026
+
+-- group --
+dosen:x:1001:dosen1,dosen2
+mahasiswa:x:1002:mhs1,mhs2
+
+-- id keempat user --
+uid=1001(dosen1) gid=1003(dosen1) groups=1003(dosen1),1001(dosen)
+uid=1002(dosen2) gid=1004(dosen2) groups=1004(dosen2),1001(dosen)
+uid=1003(mhs1) gid=1005(mhs1) groups=1005(mhs1),1002(mahasiswa)
+uid=1004(mhs2) gid=1006(mhs2) groups=1006(mhs2),1002(mahasiswa)
+
+-- direktori --
+drwxr-xr-x 6 root root      4096 Dec 18 03:41 /srv/laporan
+drwxrws--- 2 root dosen     4096 Dec 18 03:45 /srv/laporan/dosen-only
+drwxrwsr-x 2 root dosen     4096 Dec 18 03:44 /srv/laporan/publik
+drwxrws--T 2 root mahasiswa 4096 Dec 18 03:45 /srv/laporan/tugas
+
+-- persiapan: hapus sisa berkas uji --
+-- 1. dosen2 menulis ke berkas buatan dosen1 --
+HASIL: isi berkas:
+laporan dosen1
+edit oleh dosen2
+
+-- 2. mhs1 ditolak masuk ke dosen-only --
+ls: cannot open directory '/srv/laporan/dosen-only': Permission denied
+HASIL: exit=2 (harus gagal, Permission denied)
+
+-- 3a. mhs1 membuat berkas di tugas, mhs2 mengedit --
+HASIL: isi berkas:
+tugas mhs1
+edit oleh mhs2
+
+-- 3b. mhs2 gagal menghapus berkas mhs1 (Sticky Bit) --
+rm: cannot remove '/srv/laporan/tugas/tugas-mhs1.txt': Operation not permitted
+HASIL: exit=1 (harus gagal, Operation not permitted)
+berkas masih ada:
+-rw-rw-r-- 1 mhs1 mahasiswa 26 Dec 18 03:45 /srv/laporan/tugas/tugas-mhs1.txt
+
+-- 4. group berkas baru = group direktori (SetGID) --
+-rw-rw-r-- dosen1:dosen /srv/laporan/dosen-only/laporan.txt
+-rw-rw-r-- mhs1:mahasiswa /srv/laporan/tugas/tugas-mhs1.txt
+
+-- 5. mhs1 baca publik, gagal membuat berkas --
+isi index.html:
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Server Arsip Departemen</title>
+</head>
+<body>
+<h1>NIM: 240705072 - Nama: Bunayya Althaf</h1>
+</body>
+</html>
+touch: cannot touch '/srv/laporan/publik/berkas-mhs1.txt': Permission denied
+HASIL: exit=1 (harus gagal, Permission denied)
+
+-- 6. ls -ld tiga direktori --
+drwxrws--- 2 root dosen     4096 Dec 18 03:45 /srv/laporan/dosen-only
+drwxrwsr-x 2 root dosen     4096 Dec 18 03:44 /srv/laporan/publik
+drwxrws--T 2 root mahasiswa 4096 Dec 18 03:45 /srv/laporan/tugas
+
+== SELESAI ==

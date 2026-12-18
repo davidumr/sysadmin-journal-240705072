@@ -1,0 +1,64 @@
+== BUKTI BONUS: ATURAN NFT PERSISTEN SETELAH REBOOT ==
+Fri Dec 18 03:54:51 AM UTC 2026
+uptime -s: 2026-12-18 03:53:07
+
+-- unit nftables --
+enabled
+active
+
+-- sudo nft -a list ruleset --
+table inet filter { # handle 1
+	chain input { # handle 1
+		type filter hook input priority filter; policy accept;
+		tcp dport 22 accept # handle 2
+		ip saddr 192.168.56.1 tcp dport 8092 accept # handle 3
+		tcp dport 8092 drop # handle 4
+	}
+}
+
+-- listener web (harus mati, wajar) --
+TIDAK ADA listener 8092 (wajar: layanan web tetap non-persisten)
+
+-- storage --
+TARGET       SOURCE                         FSTYPE OPTIONS
+/srv/laporan /dev/mapper/vg_data-lv_laporan ext4   rw,relatime
+Filesystem                      Size  Used Avail Use% Mounted on
+/dev/mapper/vg_data-lv_laporan  1.5G   56K  1.4G   1% /srv/laporan
+
+-- jaringan --
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s3           UP             10.0.2.15/24 metric 100 fd17:625c:f037:2:a00:27ff:fe28:f/64 fe80::a00:27ff:fe28:f/64 
+enp0s8           UP             192.168.56.32/24 fe80::a00:27ff:fe9d:2a71/64 
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+10.93.228.139 via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+172.16.2.0/24 via 192.168.56.1 dev enp0s8 proto static 
+192.168.56.0/24 dev enp0s8 proto kernel scope link src 192.168.56.32 
+
+-- sysctl --
+fs.protected_regular = 1
+
+-- isi /etc/nftables.conf --
+#!/usr/sbin/nft -f
+
+# Ruleset persisten UAS — Server Arsip Departemen
+# NIM 240705072, kata: laporan, port: 8092
+# Aman: policy accept, SSH diizinkan paling awal, hanya port 8092 yang dibatasi.
+
+flush ruleset
+
+table inet filter {
+    chain input {
+        type filter hook input priority filter; policy accept;
+
+        # 1. SSH harus selalu diizinkan
+        tcp dport 22 accept
+
+        # 2. Layanan web hanya untuk laptop administrator di jaringan Host-only
+        ip saddr 192.168.56.1 tcp dport 8092 accept
+
+        # 3. Sumber lain menuju port 8092 dibuang
+        tcp dport 8092 drop
+    }
+}
